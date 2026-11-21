@@ -117,6 +117,9 @@ def pack(files, out_path, password, openssl_compat=False):
         key, iv = _openssl_key_iv(password, salt)
         padder = padding.PKCS7(128).padder()
         padded = padder.update(plaintext) + padder.finalize()
+        # CBC is the point of --openssl-compat: `openssl enc` cannot read an AEAD
+        # blob. The default format is AES-GCM; this one carries a .sha256 sidecar.
+        # nosemgrep: python.cryptography.security.mode-without-authentication.crypto-mode-without-authentication
         enc = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
         ct = enc.update(padded) + enc.finalize()
         blob = OPENSSL_MAGIC + salt + ct
@@ -191,7 +194,8 @@ def restore(path, dest_dir, password, force=False):
         ts = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
         pre = os.path.join(dest_dir, f".pre-restore-{ts}")
         os.makedirs(pre, exist_ok=True)
-        os.chmod(pre, 0o700)
+        # A directory: 0o700 is owner-only, the strictest mode that keeps it usable.
+        os.chmod(pre, 0o700)  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
         for t in existing:
             os.replace(t, os.path.join(pre, os.path.basename(t)))  # moved aside, never lost
     for name, data in blobs.items():
