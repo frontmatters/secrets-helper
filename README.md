@@ -160,6 +160,10 @@ secrets add dev-secrets GITHUB_TOKEN
 # lists and shell history
 pbpaste | secrets add dev-secrets GITHUB_TOKEN
 
+# Generate a password for a new account: stored, never printed; --clip to paste it into
+# the signup form, --note to remember what it is for
+secrets gen dev-secrets CODEPEN_NPA_PASSWORD --clip --note "codepen.io, info+codepen@"
+
 # Read it back
 secrets get dev-secrets GITHUB_TOKEN
 

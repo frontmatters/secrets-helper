@@ -101,6 +101,14 @@ When the user gives you a new token (paste in chat, file, or generate workflow):
    secrets add <tier> <NAME>          # asks for the value, hidden
    ```
    The value is never an argument (`secrets add <tier> <NAME> <VALUE>` is refused). If it is in a file: `secrets add <tier> <NAME> < file`. Do not store a token the user pasted into chat on their behalf without saying that it is now in the transcript and should be rotated.
+
+   For a **new** account password, the agent may generate it itself, because nobody has to type it:
+   ```bash
+   secrets gen <tier> <NAME> [--length N] [--symbols] [--clip] [--note "what it is for"]
+   ```
+   The value is never printed. `--clip` puts it on the clipboard so the user pastes it into the
+   signup form; the agent never fills a password field itself. `gen` refuses to replace an existing
+   secret unless `--force` is given: an existing value may be the only copy of a live login.
 3. **Naming convention**: UPPER_SNAKE_CASE, descriptive (`GITHUB_TOKEN_WORK`, `ANTHROPIC_API_KEY`, `STRIPE_PROD_SECRET`).
 4. **Suggest the user clear the source**: if they pasted the token in chat, suggest scrolling that out of view; if it was in a file, suggest deleting the file after `secrets add` succeeds.
 5. **Verify the write** with `secrets get` — but pipe through a length check, not a print:

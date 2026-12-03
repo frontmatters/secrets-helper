@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `secrets gen TIER NAME`: generate a random password and store it in one step. The value is
+  never printed and never an argument. Default 28 letters and digits with every class present;
+  `--length N` (12 to 128), `--symbols` (no quotes, backslash, backtick or space), `--clip` to
+  put it on the clipboard for pasting into a signup form, `--note TEXT` for the keychain comment
+  (which also records the date and length), and `--force` to replace an existing secret, which
+  `gen` otherwise refuses so a live login is never lost by accident.
+
 ## [0.3.0] - 2026-11-08
 
 ### Added
