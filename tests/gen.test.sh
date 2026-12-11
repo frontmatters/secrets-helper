@@ -5,6 +5,8 @@
 # requested length and character classes, and an existing secret is never replaced by accident.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+# These tests drive the keychain backend through a stand-in `security`, whatever OS runs them.
+export SECRETS_BACKEND=keychain
 
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }

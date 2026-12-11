@@ -9,12 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Linux and WSL: a `pass` (gpg) backend. Outside macOS the same tiers live in the password store
+  as `secrets-helper/<tier>/<NAME>`; `get`, `add`, `gen`, `del`, `list`, `lock` and `unlock`
+  work there, and a value still never becomes an argument (it goes to `pass insert` on stdin).
+  `move`, `pull`, `remote-list`, `backup`, `restore` and `create-tier` stay keychain-only and say
+  so. `SECRETS_BACKEND=keychain|pass` overrides the choice. Tier policies are keychain settings;
+  with pass the gpg-agent cache decides how long a passphrase is remembered, and `lock` clears it
+  for every tier at once.
+
 - `secrets gen TIER NAME`: generate a random password and store it in one step. The value is
   never printed and never an argument. Default 28 letters and digits with every class present;
   `--length N` (12 to 128), `--symbols` (no quotes, backslash, backtick or space), `--clip` to
   put it on the clipboard for pasting into a signup form, `--note TEXT` for the keychain comment
   (which also records the date and length), and `--force` to replace an existing secret, which
   `gen` otherwise refuses so a live login is never lost by accident.
+
+### Fixed
+
+- The config check read the owner and mode with BSD `stat -f` first. GNU stat (Linux) takes `-f`
+  as "filesystem status", succeeds, and prints filesystem lines, so every config was refused as
+  "belongs to someone else" there. The GNU form now goes first.
+- Outside macOS without `pass`, every command failed with `security: command not found`; it now
+  says to install pass and run `pass init`.
 
 ## [0.3.0] - 2026-11-08
 

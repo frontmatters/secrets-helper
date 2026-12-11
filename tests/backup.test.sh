@@ -4,6 +4,8 @@
 # list and keeps every other entry (review fix 6).
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
+# These tests drive the keychain backend through a stand-in `security`, whatever OS runs them.
+export SECRETS_BACKEND=keychain
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); printf '  ok   %s\n' "$1"; }
 nope() { FAIL=$((FAIL+1)); printf '  FAIL %s\n     %s\n' "$1" "${2:-}"; }

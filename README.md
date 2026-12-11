@@ -17,6 +17,16 @@ You decide:
 
 The setup wizard proposes sensible defaults — you confirm or override every value.
 
+## Linux and WSL
+
+Outside macOS secrets-helper keeps the same tiers in [`pass`](https://www.passwordstore.org/),
+the gpg-encrypted password store: install it (`sudo apt-get install pass` on Debian and Ubuntu),
+run `pass init <your-gpg-key-id>` once, and `get`, `add`, `gen`, `del`, `list`, `lock` and
+`unlock` work as on macOS. Entries sit at `secrets-helper/<tier>/<NAME>`. Tier policies are
+keychain settings: with pass, gpg-agent decides how long the passphrase stays cached, and `lock`
+clears it for every tier. `move`, `pull`, `backup` and `restore` are keychain-only for now.
+`SECRETS_BACKEND=keychain|pass` overrides the automatic choice.
+
 ## Sharing keys between your machines
 
 A second machine needs the same keys. `pull` copies them straight from one
