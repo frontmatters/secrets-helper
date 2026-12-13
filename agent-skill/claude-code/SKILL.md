@@ -124,12 +124,18 @@ When the user gives you a new token (paste in chat, file, or generate workflow):
    ```bash
    v=$(secrets get <tier> <NAME>); echo "stored: ${#v} chars"; unset v
    ```
+6. **Record what it is for** right away, so the name still makes sense a year later:
+   `secrets note <tier> <NAME> "Service, account, scope; used by <script or host>"`.
+   Printable ASCII, no `"` or `\`. Before asking for a credential, `secrets list <tier> --notes`
+   shows what is already there.
 
 ## Listing and managing
 
 ```bash
 secrets tiers                     # show all configured tiers + policies
 secrets list <tier>               # show service names in a tier (no values)
+secrets list <tier> --notes       # names with what each is for (no values)
+secrets note <tier> <NAME> "..."  # record what a secret is for: service, account, scope, used by
 secrets del <tier> <name>         # delete a secret (irreversible)
 secrets lock <tier>               # manually lock a keychain
 secrets unlock <tier>             # manually unlock (prompts for password)

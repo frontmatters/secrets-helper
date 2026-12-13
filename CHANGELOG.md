@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `secrets note TIER NAME [TEXT]`: show, or set, what a secret is for. The note is the keychain
+  item's comment; the value is rewritten through `security -i` (stdin), so it never becomes an
+  argument, and read back to verify. Printable ASCII without `"` or `\\`, because
+  `dump-keychain` prints anything else as hex. Keychain only.
+- `secrets list TIER --notes`: names with their notes, read from the attributes alone (no value is
+  decrypted); a secret without a note shows `-`.
+
 - Linux and WSL: a `pass` (gpg) backend. Outside macOS the same tiers live in the password store
   as `secrets-helper/<tier>/<NAME>`; `get`, `add`, `gen`, `del`, `list`, `lock` and `unlock`
   work there, and a value still never becomes an argument (it goes to `pass insert` on stdin).

@@ -177,8 +177,13 @@ secrets gen dev-secrets SERVICE_BOT_PASSWORD --clip --note "example.com signup b
 # Read it back
 secrets get dev-secrets GITHUB_TOKEN
 
-# List secret names in a tier
+# Note what a secret is for (the value is not touched), and read it back
+secrets note dev-secrets GITHUB_TOKEN "GitHub, repo scope, used by release.sh"
+secrets note dev-secrets GITHUB_TOKEN
+
+# List secret names in a tier; --notes adds what each is for (never values)
 secrets list dev-secrets
+secrets list dev-secrets --notes
 
 # List configured tiers
 secrets tiers
