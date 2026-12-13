@@ -83,6 +83,24 @@ lacks    "never shows a value"                       "$out" "value-one"
 lacks    "never shows the other value"               "$out" "value-two"
 check    "plain list is unchanged"                   "$(run list dev-secrets | xargs)" "API_TOKEN OTHER_TOKEN"
 
+echo "== secrets add --note =="
+
+out=$(run_in 'value-three' add dev-secrets THIRD_TOKEN --note "Example, account demo; used by tests")
+contains "add stores the value"                      "$out" "Added 'THIRD_TOKEN' to 'dev-secrets'"
+lacks    "no tip when a note was given"              "$out" "Tip:"
+check    "add --note stores the note"                "$(run note dev-secrets THIRD_TOKEN)" "Example, account demo; used by tests"
+check    "and the value"                             "$(run get dev-secrets THIRD_TOKEN)" "value-three"
+
+run_in 'value-four' add dev-secrets THIRD_TOKEN >/dev/null
+check    "a new value without --note keeps the note" "$(run note dev-secrets THIRD_TOKEN)" "Example, account demo; used by tests"
+check    "and takes the new value"                   "$(run get dev-secrets THIRD_TOKEN)" "value-four"
+
+out=$(run_in 'value-five' add dev-secrets FOURTH_TOKEN)
+contains "without a note: a tip to add one"          "$out" "Tip: say what it is for"
+out=$(run_in 'value-six' add dev-secrets FIFTH_TOKEN --note 'bad "quote"')
+contains "add refuses a bad note"                    "$out" "printable ASCII"
+check    "and stores nothing"                        "$(run list dev-secrets | grep -c '^FIFTH_TOKEN$')" "0"
+
 echo
 echo "note: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

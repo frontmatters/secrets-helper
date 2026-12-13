@@ -164,8 +164,9 @@ echo 'source ~/secrets-helper/lib/secrets-helper.sh' >> ~/.zshrc
 ## Usage
 
 ```bash
-# Add a secret to a tier: it asks for the value and does not show it
-secrets add dev-secrets GITHUB_TOKEN
+# Add a secret to a tier: it asks for the value and does not show it. --note says what
+# it is for; name the account too, you may hold tokens for several
+secrets add dev-secrets GITHUB_TOKEN_WORK --note "GitHub, account acme-ci, repo scope; used by release.sh"
 # or pipe it in; the value is never an argument, so it stays out of process
 # lists and shell history
 pbpaste | secrets add dev-secrets GITHUB_TOKEN

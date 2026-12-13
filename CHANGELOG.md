@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   item's comment; the value is rewritten through `security -i` (stdin), so it never becomes an
   argument, and read back to verify. Printable ASCII without `"` or `\\`, because
   `dump-keychain` prints anything else as hex. Keychain only.
+- `secrets add TIER NAME --note TEXT`: store the value and what it is for in one step. Without
+  `--note`, a new value keeps the note the secret already had, and a secret with no note at all gets a
+  tip on stderr to add one. The agent skill now asks for the account in every name
+  (`<SERVICE>_<KIND>_<ACCOUNT>`).
 - `secrets list TIER --notes`: names with their notes, read from the attributes alone (no value is
   decrypted); a secret without a note shows `-`.
 

@@ -107,7 +107,7 @@ When the user gives you a new token (paste in chat, file, or generate workflow):
    - Signing / Apple / high-risk: `prompt` tier
 2. **Let the user type the value.** Ask them to run, in their own terminal:
    ```bash
-   secrets add <tier> <NAME>          # asks for the value, hidden
+   secrets add <tier> <NAME> --note "Service, account, scope; used by ..."   # asks for the value, hidden
    ```
    The value is never an argument (`secrets add <tier> <NAME> <VALUE>` is refused). If it is in a file: `secrets add <tier> <NAME> < file`. Do not store a token the user pasted into chat on their behalf without saying that it is now in the transcript and should be rotated.
 
@@ -118,13 +118,16 @@ When the user gives you a new token (paste in chat, file, or generate workflow):
    The value is never printed. `--clip` puts it on the clipboard so the user pastes it into the
    signup form; the agent never fills a password field itself. `gen` refuses to replace an existing
    secret unless `--force` is given: an existing value may be the only copy of a live login.
-3. **Naming convention**: UPPER_SNAKE_CASE, descriptive (`GITHUB_TOKEN_WORK`, `ANTHROPIC_API_KEY`, `STRIPE_PROD_SECRET`).
+3. **Naming convention**: UPPER_SNAKE_CASE, and always the service **and the account** it belongs to:
+   `<SERVICE>_<KIND>_<ACCOUNT>` (`GITHUB_TOKEN_WORK`, `CLOUDFLARE_DNS_TOKEN_ACME`, `STRIPE_SECRET_KEY_PROD`).
+   People often hold tokens for several accounts at one service; a bare `CLOUDFLARE_API_KEY` or
+   `NETLIFY_TOKEN` leaves the next agent guessing which account it can reach.
 4. **Suggest the user clear the source**: if they pasted the token in chat, suggest scrolling that out of view; if it was in a file, suggest deleting the file after `secrets add` succeeds.
 5. **Verify the write** with `secrets get` — but pipe through a length check, not a print:
    ```bash
    v=$(secrets get <tier> <NAME>); echo "stored: ${#v} chars"; unset v
    ```
-6. **Record what it is for** right away, so the name still makes sense a year later:
+6. **Record what it is for** right away (or pass `--note` to `add`), so the name still makes sense a year later:
    `secrets note <tier> <NAME> "Service, account, scope; used by <script or host>"`.
    Printable ASCII, no `"` or `\`. Before asking for a credential, `secrets list <tier> --notes`
    shows what is already there.
@@ -218,7 +221,8 @@ DISCOVERY     secrets tiers
 
 READ          $(secrets get <tier> <NAME>)            ← shell substitution, never echo
 
-WRITE         secrets add <tier> <NAME>               ← the user types the value; confirm tier first
+WRITE         secrets add <tier> <NAME> --note "..."  ← the user types the value; confirm tier first
+NOTE          secrets note <tier> <NAME> ["..."]      ← what it is for; list <tier> --notes shows all
 
 DELETE        secrets del <tier> <NAME>               ← irreversible, confirm
 
