@@ -1,6 +1,6 @@
 # secrets-helper
 
-[![version](https://img.shields.io/badge/version-0.3.0-blue.svg)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.4.0-blue.svg)](CHANGELOG.md)
 [![platform](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](#)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](#license)
 

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
 ### Added
 
 - `secrets note TIER NAME [TEXT]`: show, or set, what a secret is for. The note is the keychain
@@ -170,7 +172,8 @@ Keychains created during setup are unaffected — they live in `~/Library/Keycha
 - Keychain databases (`*.keychain-db`) live exclusively in `~/Library/Keychains/` and never enter the repo.
 - CLI relies on macOS `security(1)` — no custom crypto.
 
-[Unreleased]: https://github.com/frontmatters/secrets-helper/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/frontmatters/secrets-helper/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/frontmatters/secrets-helper/releases/tag/v0.4.0
 [0.3.0]: https://github.com/frontmatters/secrets-helper/releases/tag/v0.3.0
 [0.3.0]: https://github.com/frontmatters/secrets-helper/releases/tag/v0.3.0
 [0.2.1]: https://github.com/frontmatters/secrets-helper/releases/tag/v0.2.1
