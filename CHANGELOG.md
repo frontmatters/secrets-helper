@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `secrets add`, `gen` and `note` open an auto-unlock tier before writing, as `get` already
+  did. Such a tier starts locked after a reboot and in every new ssh session, so a write over
+  ssh failed with "could not store" on a tier that needs no password.
+- A write to a locked protected tier now says the tier is locked and how to open it, instead
+  of "could not store".
+
 ## [0.4.0] - 2026-12-14
 
 ### Added
