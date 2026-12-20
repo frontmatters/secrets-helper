@@ -48,6 +48,29 @@ stored is reported as failed rather than skipped, and the command exits non-zero
 If the tier is configured but has no keychain on this machine yet — a fresh
 laptop — `pull` offers to create it before fetching anything.
 
+### Pushing whole tiers
+
+`push` goes the other way, for whole tiers: it copies what the other machine is
+missing, and nothing else.
+
+```bash
+secrets push laptop-2                       # every configured tier
+secrets push laptop-2 dev-secrets prod-secrets
+```
+
+- **It only adds.** An item the other machine already has is left alone, also when
+  its value differs: that may be a token per host. Differences are listed by name.
+- **It checks both sides afterwards**, by comparing a hash of every value, and says
+  how many are the same, different, or still missing.
+- **A protected tier asks for its password**, here to read and there to write, once
+  each with one retry. The password for the other machine goes there on stdin, never
+  as an argument. Without a terminal such a tier is skipped.
+- **Values over about 4 KB are skipped** (see "Long values"), as is a value of more
+  than one line. Items under another account than yours are counted, not pushed.
+- **A tier in `NEVER_PULL_TIERS` is never pushed** either.
+
+The tier must exist on the other machine; if not, run `secrets create-tier` there first.
+
 ### What this can and cannot reach
 
 `pull` unlocks the remote keychain with an empty password. That works for

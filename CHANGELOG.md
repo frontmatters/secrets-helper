@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `secrets push HOST [TIER...]` copies what another machine is missing, per tier (default:
+  all). It never overwrites an item there, compares both sides by hash afterwards, asks for a
+  protected tier's password on both machines (one retry), and skips values over about 4 KB.
+
 ### Fixed
 
 - `secrets add` and `note` refuse a value over about 4 KB with the reason and the way out
