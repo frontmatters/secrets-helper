@@ -149,6 +149,14 @@ lacks    "no value was in the script sent over ssh"      "$(cat "$WORK/ssh.log")
 out=$(run otherhost dev-secrets)
 contains "a second run finds nothing to do"              "$out" "complete"
 
+# An empty tier must not end the run: the default push covers every tier.
+reset
+here prod-secrets DB_PASSWORD hunter2
+out=$(run otherhost dev-secrets prod-secrets); rc=$?
+contains "an empty tier is reported, not fatal"          "$out" "here 0, on otherhost 0"
+check    "and the next tier is still pushed"             "$(val_there prod-secrets DB_PASSWORD)" "hunter2"
+check    "and it exits 0"                                "$rc" "0"
+
 echo "== a protected tier on the other machine =="
 
 reset
