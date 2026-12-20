@@ -158,5 +158,34 @@ echo "OLD=v" >> "$WORK/keychains/dev-secrets.store"
 out=$(FAKE_LOCKED="dev-secrets" run del dev-secrets OLD)
 contains "del opens a locked auto-unlock tier"             "$out" "Deleted 'OLD' from 'dev-secrets'"
 
+# Asking the keychain whether it is locked (show-keychain-info) opens a password dialog on a
+# desktop, a second one after the write already failed. The error must come from the write.
+reset; : > "$WORK/argv.log"
+out=$(FAKE_LOCKED="prod-secrets" FAKE_HAS_PASSWORD="prod-secrets" run_in $'s3cret\n' add prod-secrets NEW_TOKEN)
+lacks    "a failed write does not ask whether the tier is locked" "$(cat "$WORK/argv.log")" "show-keychain-info"
+
+# A write that fails for another reason does not claim the tier is locked.
+reset
+out=$(FAKE_WRITE_FAILS_IN="dev-secrets" run_in $'s3cret\n' add dev-secrets NEW_TOKEN)
+contains "another failure says it could not store"         "$out" "could not store 'NEW_TOKEN' in 'dev-secrets'"
+lacks    "and does not say the tier is locked"             "$out" "'dev-secrets' is locked"
+
+echo "== secrets add with a long value =="
+
+# security -i reads lines of at most 4096 bytes; a longer value cannot be stored that way.
+reset; : > "$WORK/argv.log"
+long=$(printf 'a%.0s' {1..5000})
+out=$(run_in "$long"$'\n' add dev-secrets LONG_KEY); rc=$?
+contains "a value over 4 KB is refused with the reason"    "$out" "too long for the keychain (5000 bytes"
+contains "and points to the alternative"                   "$out" "Long values"
+check    "and exits 1"                                      "$rc" "1"
+check    "and nothing is stored"                           "$(val dev-secrets LONG_KEY)" ""
+lacks    "and the value never reached an argument"         "$(cat "$WORK/argv.log")" "aaaaaaaaaa"
+
+reset
+fits=$(printf 'b%.0s' {1..3900})
+out=$(run_in "$fits"$'\n' add dev-secrets LONG_KEY)
+check    "a value just under the limit is stored"          "$(val dev-secrets LONG_KEY)" "$fits"
+
 echo; echo "add: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

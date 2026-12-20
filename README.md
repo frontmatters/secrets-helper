@@ -119,6 +119,27 @@ An existing key in the target stops the move unless you pass `--force`.
 If the target tier is protected (`session` or `prompt`), you will be asked for its
 password — that prompt is the reason the credential is going there.
 
+## Long values
+
+A keychain item holds a value of up to about 4 KB through `secrets`: the value travels to
+`security` on stdin, never as an argument, and `security` reads at most 4096 bytes per line.
+`secrets add` refuses a longer value and says so. Private keys, keystores and certificate
+bundles are usually longer, and the tools that use them want a file anyway.
+
+Keep such a secret as a file encrypted with [age](https://age-encryption.org), and the age
+key in a tier:
+
+```bash
+age-keygen 2>/dev/null | grep '^AGE-SECRET-KEY-' | secrets add prod-secrets AGE_IDENTITY_FILES
+secrets get prod-secrets AGE_IDENTITY_FILES | age-keygen -y > ~/.config/age/recipients.txt
+
+age -R ~/.config/age/recipients.txt -o upload-keystore.jks.age upload-keystore.jks
+secrets get prod-secrets AGE_IDENTITY_FILES | age -d -i - upload-keystore.jks.age > /path/where/it/is/needed
+```
+
+Store only the `AGE-SECRET-KEY-` line: `secrets add` reads the first line of stdin. The
+encrypted file is not part of `secrets backup`; keep it where your other files are backed up.
+
 ## Why tiered keychains?
 
 Not all secrets are equal. A dev API key for a side project deserves a different security posture than your code-signing certificate.

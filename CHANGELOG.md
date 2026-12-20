@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `secrets add` and `note` refuse a value over about 4 KB with the reason and the way out
+  ("Long values" in the README). Before, such a value failed with "could not store", because
+  `security -i` reads at most 4096 bytes per line.
+- A failed write no longer asks the keychain whether it is locked: on a desktop that question
+  opened a second password dialog. The message now comes from the write itself; a failure that
+  is not a lock says "could not store" and how to open the tier, in case it is locked.
+
 ## [0.4.1] - 2026-12-20
 
 ### Fixed
