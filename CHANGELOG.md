@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-20
+
 ### Fixed
 
 - `secrets add`, `gen` and `note` open an auto-unlock tier before writing, as `get` already
@@ -184,7 +186,8 @@ Keychains created during setup are unaffected — they live in `~/Library/Keycha
 - Keychain databases (`*.keychain-db`) live exclusively in `~/Library/Keychains/` and never enter the repo.
 - CLI relies on macOS `security(1)` — no custom crypto.
 
-[Unreleased]: https://github.com/frontmatters/secrets-helper/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/frontmatters/secrets-helper/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/frontmatters/secrets-helper/releases/tag/v0.4.1
 [0.4.0]: https://github.com/frontmatters/secrets-helper/releases/tag/v0.4.0
 [0.3.0]: https://github.com/frontmatters/secrets-helper/releases/tag/v0.3.0
 [0.3.0]: https://github.com/frontmatters/secrets-helper/releases/tag/v0.3.0
