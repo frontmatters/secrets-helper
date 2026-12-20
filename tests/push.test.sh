@@ -149,6 +149,14 @@ lacks    "no value was in the script sent over ssh"      "$(cat "$WORK/ssh.log")
 out=$(run otherhost dev-secrets)
 contains "a second run finds nothing to do"              "$out" "complete"
 
+# A lowercase name sorts differently per locale; comm must not take it for missing.
+reset
+here dev-secrets brick-host h; there dev-secrets brick-host h
+here dev-secrets ZZ_NEW n
+out=$(LC_ALL=en_US.UTF-8 run otherhost dev-secrets)
+contains "names in mixed case are compared in one collation" "$out" "missing on otherhost: 1"
+lacks    "and a shared lowercase name is not taken for missing" "$out" "already there"
+
 # An empty tier must not end the run: the default push covers every tier.
 reset
 here prod-secrets DB_PASSWORD hunter2
