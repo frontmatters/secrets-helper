@@ -6,7 +6,7 @@
 # must do the same, or a write over ssh fails with "could not store" on a tier that needs
 # no password at all. A protected tier must say it is locked, not that storing failed.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 # These tests drive the keychain backend through a stand-in `security`, whatever OS runs them.
 export SECRETS_BACKEND=keychain
 
@@ -142,6 +142,21 @@ out=$(FAKE_LOCKED="prod-secrets" FAKE_HAS_PASSWORD="prod-secrets" run_in $'s3cre
 contains "a locked protected tier says it is locked"  "$out" "'prod-secrets' is locked"
 contains "and how to open it"                          "$out" "unlock prod-secrets"
 check    "and nothing is stored"                      "$(val prod-secrets NEW_TOKEN)" ""
+
+# An auto-unlock tier whose keychain was given a password anyway (setup accepts one): the
+# empty-password unlock fails, and that must end in a message, not a silent exit.
+reset
+out=$(FAKE_LOCKED="dev-secrets" FAKE_HAS_PASSWORD="dev-secrets" run_in $'s3cret\n' add dev-secrets NEW_TOKEN); rc=$?
+contains "add on a passworded auto tier says it is locked" "$out" "'dev-secrets' is locked"
+check    "and exits 1"                                      "$rc" "1"
+reset
+out=$(FAKE_LOCKED="dev-secrets" FAKE_HAS_PASSWORD="dev-secrets" run gen dev-secrets NEW_PASSWORD)
+contains "gen on a passworded auto tier says it is locked" "$out" "'dev-secrets' is locked"
+
+reset
+echo "OLD=v" >> "$WORK/keychains/dev-secrets.store"
+out=$(FAKE_LOCKED="dev-secrets" run del dev-secrets OLD)
+contains "del opens a locked auto-unlock tier"             "$out" "Deleted 'OLD' from 'dev-secrets'"
 
 echo; echo "add: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

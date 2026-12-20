@@ -13,7 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   did. Such a tier starts locked after a reboot and in every new ssh session, so a write over
   ssh failed with "could not store" on a tier that needs no password.
 - A write to a locked protected tier now says the tier is locked and how to open it, instead
-  of "could not store".
+  of "could not store". This also holds for an auto-unlock tier whose keychain was given a
+  password: the empty-password unlock fails and the write reports the tier as locked, instead
+  of ending without a message.
+- `del` and `move` open an auto-unlock tier too: `move` from a locked auto tier no longer
+  reports the secret as "not found", and a move into an auto tier no longer asks for a password.
 
 ## [0.4.0] - 2026-12-14
 
