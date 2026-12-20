@@ -69,7 +69,11 @@ case "$sub" in
     else printf 'password: "%s"\n' "$v" >&2; fi ;;
   add-generic-password)
     is_open || { echo "security: User interaction is not allowed." >&2; exit 36; }
-    awk -F'\t' -v a="$acct" -v n="$name" '$1 == a && $2 == n {f=1} END {exit !f}' "$store" && { echo "security: The specified item already exists in the keychain." >&2; exit 45; }
+    if awk -F'\t' -v a="$acct" -v n="$name" '$1 == a && $2 == n {f=1} END {exit !f}' "$store"; then
+      # -U replaces an existing item, as the real one does; without it the add fails.
+      [[ " $* " == *" -U "* ]] || { echo "security: The specified item already exists in the keychain." >&2; exit 45; }
+      awk -F'\t' -v a="$acct" -v n="$name" '!($1 == a && $2 == n)' "$store" > "$store.t" && mv "$store.t" "$store"
+    fi
     printf '%s\t%s\t%s\n' "$acct" "$name" "$value" >> "$store" ;;
   delete-generic-password) ;;
   unlock-keychain)

@@ -145,6 +145,7 @@ secrets --version                 # check installed version
 secrets remote-list <host> <tier>            # names on another machine, no values
 secrets pull <host> <tier> <NAME>            # copy one secret here
 secrets pull <host> <tier> 'PREFIX_*'        # or a whole family
+secrets push <host> [<tier>...]              # copy what the other machine is missing
 ```
 
 Value goes keychain → ssh → keychain: it is never written to a file and never
@@ -156,7 +157,14 @@ ssh at all, and `pull` will say so rather than half-work. If the user asks you t
 pull from a protected tier, tell them it has to be done by hand on that machine —
 do not suggest ways around the keychain password.
 
-**Do not offer `pull` as a way to spread credentials widely.** Each copy is
+`push` is the other direction, for whole tiers: it adds only what is missing there,
+never overwrites an item that exists (a different value may be a token per host), and
+compares both sides by hash afterwards. A protected tier needs its password on both
+machines, so `push` asks for them in a terminal: let the user run it in their own
+terminal, never type or pass a keychain password for them. Values over about 4 KB are
+skipped; see "Long values" in the README.
+
+**Do not offer `pull` or `push` as a way to spread credentials widely.** Each copy is
 another place to compromise. Pull the one key the task needs.
 
 ## Common workflows
